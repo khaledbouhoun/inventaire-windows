@@ -4,6 +4,12 @@
 /// is still referenced, and changes nothing. `usage` counts the references,
 /// e.g. `{"invontaie": 4, "gestqr": 1}`.
 String deleteRefusalMessage(String item, int statusCode, dynamic body) {
+  if (statusCode == 409 && body is Map && body['code'] == 'self_delete') {
+    return 'Suppression refusée : vous ne pouvez pas supprimer votre propre compte.';
+  }
+  if (statusCode == 409 && body is Map && body['code'] == 'last_admin') {
+    return 'Suppression refusée : c\'est le dernier administrateur.';
+  }
   if (statusCode == 409 && body is Map && body['code'] == 'in_use') {
     final usage = body['usage'];
     final parts = <String>[];

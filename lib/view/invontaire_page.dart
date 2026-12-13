@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:invontaire_win/class/table_sort.dart';
 import 'package:invontaire_win/controllers/settings_controller.dart';
 import 'package:invontaire_win/constant/color.dart';
 import 'package:invontaire_win/constant/theme.dart';
@@ -44,6 +45,39 @@ class InvontairePage extends StatelessWidget {
     AppColumn.center('Restaurer', width: 90),
   ];
 
+  static double? _stockOf(Invontaire it) => Get.find<ProductController>().stockByPrdNo[it.invPrdNo];
+
+  /// Trier: one key per column of [_columns] (null = not sortable).
+  static final _sort = TableSort<Invontaire>([
+    (it) => it.invPrdNo,
+    (it) => it.invPrdNom,
+    _stockOf,
+    (it) => it.invQte,
+    (it) {
+      final s = _stockOf(it);
+      return s == null ? null : (it.invQte ?? 0) - s;
+    },
+    (it) => it.invLempNom,
+    (it) => it.invPntgNom,
+    (it) => it.invUsrNom,
+    (it) => it.invDate,
+    null,
+  ]);
+
+  /// Trier for the deleted lines ([_deletedColumns]).
+  static final _deletedSort = TableSort<Invontaire>([
+    (it) => it.invPrdNo,
+    (it) => it.invPrdNom,
+    (it) => it.invQte,
+    (it) => it.invExp,
+    (it) => it.invLempNom,
+    (it) => it.invPntgNom,
+    (it) => it.invUsrNom,
+    (it) => it.invDeletedAt,
+    (it) => it.invDeletedByNom,
+    null,
+  ]);
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -79,7 +113,7 @@ class InvontairePage extends StatelessWidget {
               }
               controller.busyInvNo.value; // rebuild the row buttons while an action runs
               final stock = _stockMap();
-              final rows = controller.filteredList.toList();
+              final rows = _sort.apply(controller.filteredList);
               return Column(
                 children: [
                   _kpis(rows, stock),
@@ -243,6 +277,7 @@ class InvontairePage extends StatelessWidget {
     final selCount = controller.selectedItems.length;
     return AppDataTable(
       columns: _columns,
+      sort: _sort,
       rowCount: rows.length,
       loading: controller.isLoading.value,
       empty: const AppEmptyState(
@@ -306,10 +341,11 @@ class InvontairePage extends StatelessWidget {
 
   Widget _deletedTable() {
     final c = controller;
-    final rows = c.deletedLines.toList();
+    final rows = _deletedSort.apply(c.deletedLines);
     final busy = c.busyInvNo.value != null;
     return AppDataTable(
       columns: _deletedColumns,
+      sort: _deletedSort,
       rowCount: rows.length,
       loading: c.isLoadingDeleted.value,
       empty: const AppEmptyState(

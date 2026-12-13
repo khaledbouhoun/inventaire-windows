@@ -8,6 +8,7 @@ import 'package:invontaire_win/model/pointage.dart';
 import 'package:invontaire_win/controllers/lemplacement_controller.dart';
 import 'package:invontaire_win/controllers/pointage_controller.dart';
 import 'package:invontaire_win/functions/app_snackbar.dart';
+import 'package:invontaire_win/class/delete_refusal.dart';
 
 class UserController extends GetxController {
   final Crud crud = Get.find<Crud>();
@@ -134,16 +135,15 @@ class UserController extends GetxController {
   Future<void> deleteUser(int userId) async {
     try {
       isLoadingModification.value = true;
+      final response = await crud.delete("${AppLink.user}/$userId");
 
-      // Uses DELETE /api/user/{id} — make sure this route exists in the backend
-      // For now we do NOT have a delete user route, so just show not implemented
-      _showError("Suppression non implémentée côté serveur.");
-
-      // TODO: When backend adds DELETE /api/user/{id}, use:
-      // final response = await crud.delete("${AppLink.user}/$userId");
-      // if (response.statusCode == 200) {
-      //   await fetchUsers(forceRefresh: true);
-      // }
+      if (response.statusCode == 200) {
+        users.removeWhere((u) => u.usrNo == userId);
+        _lastFetchTime = DateTime.now();
+        showAppSnackbar('Succès', 'Utilisateur supprimé.');
+      } else {
+        _showError(deleteRefusalMessage('cet utilisateur', response.statusCode ?? 0, response.body));
+      }
     } catch (e) {
       _showError("Erreur: $e");
     } finally {

@@ -33,6 +33,18 @@ class ProductController extends GetxController {
   final RxInt currentOffset = RxInt(0);
   static const int defaultLimit = 100;
 
+  /// Server-side order of the paginated list (Trier): a products column
+  /// (prd_no, prd_nom, prd_barcode, prd_qte) or null for the default order.
+  String? sortField;
+  bool sortAscending = true;
+
+  /// Changes the order and reloads the first page in that order.
+  Future<void> setSort(String? field, bool ascending) {
+    sortField = field;
+    sortAscending = ascending;
+    return fetchProducts();
+  }
+
   @override
   void onInit() {
     super.onInit();
@@ -60,7 +72,8 @@ class ProductController extends GetxController {
         currentOffset.value = 0; // Reset offset for fresh fetch
       }
 
-      final url = '${AppLink.products}/limit?limit=${currentLimit.value}&offset=${currentOffset.value}';
+      final sortQuery = sortField == null ? '' : '&sort=$sortField&dir=${sortAscending ? 'asc' : 'desc'}';
+      final url = '${AppLink.products}/limit?limit=${currentLimit.value}&offset=${currentOffset.value}$sortQuery';
       final response = await crud.get(url);
 
       if (response.statusCode == 200) {

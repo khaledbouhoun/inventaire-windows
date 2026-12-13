@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:invontaire_win/class/table_sort.dart';
 import 'package:invontaire_win/constant/color.dart';
 import 'package:invontaire_win/constant/theme.dart';
 import 'package:invontaire_win/controllers/gestqr_controller.dart';
@@ -32,6 +33,15 @@ class GestqrPage extends StatelessWidget {
     AppColumn.fixed('Date', 130),
   ];
 
+  /// Trier: one key per column above.
+  static final _sort = TableSort<Gestqr>([
+    (g) => g.gqrPrdNo,
+    (g) => g.gqrPrdNom,
+    (g) => g.gqrLempNom,
+    (g) => g.gqrUsrNom,
+    (g) => g.gqrDate,
+  ]);
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -58,7 +68,7 @@ class GestqrPage extends StatelessWidget {
               selectedCount: controller.selectedItems.length,
               child: AppPageBody(
                 child: Obx(() {
-                  final rows = controller.filteredList.toList();
+                  final rows = _sort.apply(controller.filteredList);
                   return Column(
                     children: [
                       _toolbar(context),
@@ -148,6 +158,7 @@ class GestqrPage extends StatelessWidget {
     final someSelected = rows.any((g) => _selected.contains(_key(g)));
     return AppDataTable(
       columns: _columns,
+      sort: _sort,
       rowCount: rows.length,
       loading: controller.isLoading.value,
       empty: const AppEmptyState(

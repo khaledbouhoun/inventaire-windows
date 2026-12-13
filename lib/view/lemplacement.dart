@@ -1,6 +1,7 @@
 import 'package:invontaire_win/model/product.dart' show fmtNum;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:invontaire_win/class/table_sort.dart';
 import 'package:invontaire_win/constant/color.dart';
 import 'package:invontaire_win/constant/theme.dart';
 import 'package:invontaire_win/controllers/lemplacement_controller.dart';
@@ -22,6 +23,14 @@ class LemplacementPage extends StatelessWidget {
     AppColumn.center('Agents affectés', width: 140),
     AppColumn.center('Actions', width: 110),
   ];
+
+  /// Trier: one key per column above (null = not sortable).
+  static final _sort = TableSort<Lemplacement>([
+    (l) => l.lempNo,
+    (l) => l.lempNom,
+    (l) => Get.find<UserController>().users.where((u) => u.usrLemp == l.lempNo).length,
+    null,
+  ]);
 
   @override
   Widget build(BuildContext context) {
@@ -47,10 +56,11 @@ class LemplacementPage extends StatelessWidget {
         Expanded(
           child: AppPageBody(
             child: Obx(() {
-              final items = controller.filteredLemplacements.toList();
+              final items = _sort.apply(controller.filteredLemplacements);
               final users = userController.users;
               return AppDataTable(
                 columns: _columns,
+                sort: _sort,
                 rowCount: items.length,
                 loading: controller.isLoading.value || controller.isLoadingModification.value,
                 empty: AppEmptyState(

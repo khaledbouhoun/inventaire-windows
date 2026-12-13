@@ -2,6 +2,7 @@ import 'package:invontaire_win/model/product.dart' show fmtNum;
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:invontaire_win/class/table_sort.dart';
 import 'package:invontaire_win/constant/color.dart';
 import 'package:invontaire_win/constant/theme.dart';
 import 'package:invontaire_win/controllers/settings_controller.dart';
@@ -29,6 +30,16 @@ class _UploadState extends State<Upload> {
     AppColumn.center('Statut', width: 130),
     AppColumn('Détails', flex: 2, minWidth: 200),
   ];
+
+  /// Trier: one key per column above.
+  static final _sort = TableSort<Reason>([
+    (r) => r.prdNo,
+    (r) => r.prdNom,
+    (r) => r.prdQte,
+    (r) => r.prdBarcode,
+    (r) => _statuses[r.status]?.$1 ?? r.status,
+    (r) => r.reason,
+  ]);
 
   static const _statuses = <String, (String, AppTone, IconData)>{
     'success': ('Créé', AppTone.success, Icons.add_circle_outline_rounded),
@@ -392,9 +403,10 @@ class _UploadState extends State<Upload> {
   }
 
   Widget _results() {
-    final rows = controller.filteredReasons.toList();
+    final rows = _sort.apply(controller.filteredReasons);
     return AppDataTable(
       columns: _columns,
+      sort: _sort,
       rowCount: rows.length,
       loading: controller.isLoading.value,
       empty: AppEmptyState(

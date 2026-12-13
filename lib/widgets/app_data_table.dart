@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:invontaire_win/constant/color.dart';
 import 'package:invontaire_win/constant/theme.dart';
+import 'package:invontaire_win/class/table_sort.dart';
 
 /// Column definition for [AppDataTable]. Give either a fixed [width] or a
 /// [flex] share of the remaining space (with [minWidth] as its floor).
@@ -44,6 +45,10 @@ class AppDataTable extends StatelessWidget {
   final bool loading;
   final Widget? trailingRow;
 
+  /// Click-to-sort headers (Trier). Its keys follow [columns]; the caller
+  /// passes `sort.apply(rows)` as the rows it builds.
+  final TableSort? sort;
+
   const AppDataTable({
     super.key,
     required this.columns,
@@ -60,6 +65,7 @@ class AppDataTable extends StatelessWidget {
     this.empty,
     this.loading = false,
     this.trailingRow,
+    this.sort,
   });
 
   double get _minWidth {
@@ -130,16 +136,7 @@ class AppDataTable extends StatelessWidget {
           child: Row(
             children: [
               if (leadingCell != null) SizedBox(width: leadingWidth, child: leadingHeader ?? const SizedBox()),
-              for (final col in columns)
-                _cell(
-                  col,
-                  Text(
-                    col.label,
-                    style: AppText.tableHeader.copyWith(color: AppColor.primaryDark),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
+              for (var k = 0; k < columns.length; k++) _headerCell(k),
             ],
           ),
         ),
@@ -173,6 +170,46 @@ class AppDataTable extends StatelessWidget {
                 ),
         ),
       ],
+    );
+  }
+
+  Widget _headerCell(int k) {
+    final col = columns[k];
+    final label = Text(
+      col.label,
+      style: AppText.tableHeader.copyWith(color: AppColor.primaryDark),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+    final sort = this.sort;
+    if (sort == null || col.label.isEmpty || !sort.canSort(k)) return _cell(col, label);
+    final active = sort.column.value == k;
+    final asc = sort.ascending.value;
+    return _cell(
+      col,
+      Tooltip(
+        message: active ? (asc ? 'Tri croissant · cliquer pour décroissant' : 'Tri décroissant · cliquer pour annuler') : 'Trier',
+        waitDuration: const Duration(milliseconds: 500),
+        child: InkWell(
+          onTap: () => sort.toggle(k),
+          borderRadius: BorderRadius.circular(4),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(child: label),
+                const SizedBox(width: 4),
+                Icon(
+                  active ? (asc ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded) : Icons.unfold_more_rounded,
+                  size: 14,
+                  color: active ? AppColor.primary : AppColor.slate400,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 

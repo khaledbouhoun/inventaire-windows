@@ -1,6 +1,7 @@
 import 'package:invontaire_win/model/product.dart' show fmtNum;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:invontaire_win/class/table_sort.dart';
 import 'package:invontaire_win/constant/color.dart';
 import 'package:invontaire_win/constant/theme.dart';
 import 'package:invontaire_win/controllers/user_controller.dart';
@@ -25,6 +26,15 @@ class UserPage extends StatelessWidget {
     AppColumn.center('Statut', width: 110),
     AppColumn.center('Actions', width: 110),
   ];
+
+  /// Trier: one key per column above (null = not sortable).
+  static final _sort = TableSort<User>([
+    (u) => u.usrNom,
+    (u) => Get.find<UserController>().getPointageName(u.usrPntg),
+    (u) => Get.find<UserController>().getLemplacementName(u.usrLemp),
+    (u) => u.usrPntg != null && u.usrLemp != null ? 'Actif' : 'Incomplet',
+    null,
+  ]);
 
   @override
   Widget build(BuildContext context) {
@@ -51,12 +61,13 @@ class UserPage extends StatelessWidget {
           child: AppPageBody(
             child: Obx(() {
               final q = _query.value;
-              final items = controller.users.where((u) => q.isEmpty || u.usrNom.toLowerCase().contains(q)).toList();
+              final items = _sort.apply(controller.users.where((u) => q.isEmpty || u.usrNom.toLowerCase().contains(q)));
               // Touch the lists used for name lookups so the table refreshes when they load.
               controller.lemplacementController.lemplacements.length;
               controller.pointageController.pointages.length;
               return AppDataTable(
                 columns: _columns,
+                sort: _sort,
                 rowCount: items.length,
                 rowHeight: 52,
                 loading: controller.isLoading.value || controller.isLoadingModification.value,
