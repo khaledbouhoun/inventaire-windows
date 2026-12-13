@@ -11,6 +11,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The windows-latest image no longer ships unzip, which flutter-action
+      # needs to unpack the SDK when its cache is empty (exit code 127).
+      - name: Install unzip
+        run: choco install unzip -y --no-progress
+
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
