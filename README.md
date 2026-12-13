@@ -119,32 +119,39 @@ cd Gestion-Inventaire-window
 flutter pub get
 ```
 
-### 2. Configure the API key
+### 2. Choose the client (server + API key)
 
-The API key is **not** stored in the source. It is injected at compile time
-with `--dart-define-from-file`.
-
-```bash
-cp config/env.example.json config/env.json
-```
-
-Edit `config/env.json` and set `API_KEY` to the same value as the backend's
-Laravel `.env`. This file is git-ignored — never commit it.
+Neither the server nor the API key is in the source. Both are injected at
+compile time from `config/env.json` (git-ignored) with
+`--dart-define-from-file`, using the same keys as the Android app:
 
 ```json
 {
-  "API_KEY": "your-api-key"
+  "API_BASE_URL": "https://wiffak.softel.dz/api",
+  "API_KEY": "the APP_API_KEY of that client's Laravel .env"
 }
 ```
 
-> Without this step the app builds and starts, but every request is rejected
-> with **401 Unauthorized**.
+One command writes it and builds the app (PowerShell, in this folder):
 
-### 3. Point to your API server
+```powershell
+.\set-client.ps1 -Client wiffak -Server https://wiffak.softel.dz/api -ApiKey XXXX   # first time: saved in clients\wiffak.json (git-ignored)
+.\set-client.ps1 -Client wiffak                                                     # next times
+.\set-client.ps1 -Client wiffak -NoBuild                                            # only switch the config
+.\set-client.ps1                                                                    # show the current server and the saved clients
+```
 
-The API base URL is a constant in
-[`lib/constant/linkapi.dart`](lib/constant/linkapi.dart) (`AppLink.server`).
-Change it to target a local backend, e.g. `http://127.0.0.1:8000/api`.
+It checks that the server accepts the key (`GET /api/test`), writes
+`config/env.json`, runs `flutter build windows --release` and keeps a copy of
+the Release folder in `build\clients\<client>\`.
+
+Empty `API_BASE_URL` means `https://inventaire.zakawatt.com/api`. Without
+`API_KEY` the app starts, but every request is rejected with **401**.
+
+### 3. Local backend
+
+For a local backend, give it as the server:
+`.\set-client.ps1 -Server http://127.0.0.1:8000/api -ApiKey XXXX -NoBuild`.
 
 ### 4. Run
 

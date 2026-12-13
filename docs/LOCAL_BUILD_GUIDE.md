@@ -6,13 +6,14 @@ must show no issue for "Visual Studio".
 
 ## Configuration (never committed)
 
+Fastest: `.\set-client.ps1 -Client wiffak -Server https://wiffak.softel.dz/api -ApiKey XXXX`
+writes `config\env.json` and builds (see README, step 2). By hand:
+
 ```powershell
 copy config\env.example.json config\env.json
-# edit: "API_KEY" = the APP_API_KEY of the Laravel server
+# edit: "API_BASE_URL" = the client's server, "API_KEY" = the APP_API_KEY of its Laravel server
 git check-ignore config\env.json     # must print config/env.json
 ```
-
-The API URL is `https://inventaire.zakawatt.dz/api` (`lib/constant/linkapi.dart`).
 
 ## Test and build
 
