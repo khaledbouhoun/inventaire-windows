@@ -5,7 +5,12 @@ class User {
   int? usrLemp;
   String? rememberToken;
 
-  User({this.usrNo, required this.usrNom, this.usrPntg, this.usrLemp, this.rememberToken});
+  /// 'employee' or 'admin' (usr_role).
+  String usrRole;
+
+  bool get isAdmin => usrRole == 'admin';
+
+  User({this.usrNo, required this.usrNom, this.usrPntg, this.usrLemp, this.rememberToken, this.usrRole = 'employee'});
 
   // Convert JSON to User
   factory User.fromJson(Map<String, dynamic> json) {
@@ -15,6 +20,7 @@ class User {
       usrPntg: json['usr_pntg'],
       usrLemp: json['usr_lemp'],
       rememberToken: json['remember_token'],
+      usrRole: json['usr_role'] == 'admin' ? 'admin' : 'employee',
     );
   }
 
@@ -26,6 +32,7 @@ class User {
       'usr_pntg': usrPntg,
       'usr_lemp': usrLemp,
       'remember_token': rememberToken,
+      'usr_role': usrRole,
     };
   }
 

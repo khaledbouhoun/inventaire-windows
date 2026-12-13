@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:invontaire_win/class/table_sort.dart';
 import 'package:invontaire_win/controllers/settings_controller.dart';
 import 'package:invontaire_win/constant/color.dart';
 import 'package:invontaire_win/constant/theme.dart';
@@ -31,6 +32,19 @@ class InvontaireFilteringPage extends StatelessWidget {
     AppColumn.center('', width: 50),
   ];
 
+  /// Trier: one key per column above (null = not sortable).
+  static final _sort = TableSort<InvontaireFiltering>([
+    (x) => x.invFelPrdNo,
+    (x) => x.invFelPrdNom,
+    (x) => x.invFelLempNom,
+    (x) => Get.find<ProductController>().stockByPrdNo[x.invFelPrdNo],
+    (x) => x.invFelP1,
+    (x) => x.invFelP2,
+    (x) => etatBucket(x) == EtatFilter.nonScanne ? null : x.invFelP2! - x.invFelP1!,
+    (x) => etatBucket(x).label,
+    null,
+  ]);
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -60,7 +74,7 @@ class InvontaireFilteringPage extends StatelessWidget {
               controller.filteredListFiltering.length; // subscribe
               final counts = controller.etatCounts;
               final tab = controller.tab.value;
-              final rows = controller.rowsFor(tab);
+              final rows = _sort.apply(controller.rowsFor(tab));
               final stock = productController.stockByPrdNo;
 
               return Column(
@@ -186,6 +200,7 @@ class InvontaireFilteringPage extends StatelessWidget {
     final selCount = controller.selectedItems.length;
     return AppDataTable(
       columns: _columns,
+      sort: _sort,
       rowCount: rows.length,
       loading: controller.isLoading.value,
       empty: const AppEmptyState(

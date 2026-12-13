@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:invontaire_win/class/table_sort.dart';
 import 'package:invontaire_win/constant/color.dart';
 import 'package:invontaire_win/constant/theme.dart';
 import 'package:invontaire_win/controllers/gestqr_controller.dart';
@@ -23,6 +24,18 @@ class ProductPage extends GetView<ProductController> {
     AppColumn.center('QR', width: 70),
     AppColumn.center('Actions', width: 120),
   ];
+
+  /// Server column of each sortable table column (same order as [_columns]).
+  static const _sortFields = ['prd_no', 'prd_nom', 'prd_barcode', 'prd_qte', null, null];
+
+  /// Trier: sorted by the server too, so "load more" pages follow the order.
+  static final TableSort<Product> _sort = TableSort<Product>(
+    [(p) => p.prdNo, (p) => p.prdNom, (p) => p.prdBarcode, (p) => p.prdQte, null, null],
+    onChanged: () {
+      final col = _sort.column.value;
+      Get.find<ProductController>().setSort(col == null ? null : _sortFields[col], _sort.ascending.value);
+    },
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -61,10 +74,11 @@ class ProductPage extends GetView<ProductController> {
         Expanded(
           child: AppPageBody(
             child: Obx(() {
-              final items = controller.filteredProducts.toList();
+              final items = _sort.apply(controller.filteredProducts);
               if (_grid.value) return _gridView(items);
               return AppDataTable(
                 columns: _columns,
+                sort: _sort,
                 rowCount: items.length,
                 rowHeight: 50,
                 scrollController: controller.scrollController,

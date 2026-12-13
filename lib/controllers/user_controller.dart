@@ -8,6 +8,7 @@ import 'package:invontaire_win/model/pointage.dart';
 import 'package:invontaire_win/controllers/lemplacement_controller.dart';
 import 'package:invontaire_win/controllers/pointage_controller.dart';
 import 'package:invontaire_win/functions/app_snackbar.dart';
+import 'package:invontaire_win/class/delete_refusal.dart';
 
 class UserController extends GetxController {
   final Crud crud = Get.find<Crud>();
@@ -19,6 +20,9 @@ class UserController extends GetxController {
   final selectedLemplacement = Rx<Lemplacement?>(null);
   final selectedPointage = Rx<Pointage?>(null);
   final currentUser = Rx<User?>(null);
+
+  /// Role chosen in the user form: 'employee' or 'admin'.
+  final selectedRole = 'employee'.obs;
 
   // Form controllers
   final nameController = TextEditingController();
@@ -86,6 +90,7 @@ class UserController extends GetxController {
         "usr_pas": passwordController.text.trim(),
         "usr_pntg": selectedPointage.value?.pntgNo,
         "usr_lemp": selectedLemplacement.value!.lempNo!,
+        "usr_role": selectedRole.value,
       });
 
       if (response.statusCode == 200 || response.statusCode == 201) {
@@ -115,12 +120,15 @@ class UserController extends GetxController {
         "usr_pas": passwordController.text.trim(),
         "usr_pntg": selectedPointage.value?.pntgNo,
         "usr_lemp": selectedLemplacement.value!.lempNo!,
+        "usr_role": selectedRole.value,
       });
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         await fetchUsers(forceRefresh: true);
         clearForm();
         isLoading.value = false;
+      } else if (response.body is Map && response.body['code'] == 'last_admin') {
+        _showError("C'est le dernier administrateur : il doit rester administrateur.");
       } else {
         _showError("Échec: ${response.statusCode}");
       }
@@ -134,16 +142,15 @@ class UserController extends GetxController {
   Future<void> deleteUser(int userId) async {
     try {
       isLoadingModification.value = true;
+      final response = await crud.delete("${AppLink.user}/$userId");
 
-      // Uses DELETE /api/user/{id} — make sure this route exists in the backend
-      // For now we do NOT have a delete user route, so just show not implemented
-      _showError("Suppression non implémentée côté serveur.");
-
-      // TODO: When backend adds DELETE /api/user/{id}, use:
-      // final response = await crud.delete("${AppLink.user}/$userId");
-      // if (response.statusCode == 200) {
-      //   await fetchUsers(forceRefresh: true);
-      // }
+      if (response.statusCode == 200) {
+        users.removeWhere((u) => u.usrNo == userId);
+        _lastFetchTime = DateTime.now();
+        showAppSnackbar('Succès', 'Utilisateur supprimé.');
+      } else {
+        _showError(deleteRefusalMessage('cet utilisateur', response.statusCode ?? 0, response.body));
+      }
     } catch (e) {
       _showError("Erreur: $e");
     } finally {
@@ -189,6 +196,7 @@ class UserController extends GetxController {
   void fillForm(User user) {
     nameController.text = user.usrNom;
     passwordController.clear();
+    selectedRole.value = user.usrRole;
     selectedPointage.value = pointageController.pointages.firstWhereOrNull(
       (pntg) => pntg.pntgNo == user.usrPntg,
     );
@@ -201,6 +209,7 @@ class UserController extends GetxController {
     passwordController.clear();
     selectedPointage.value = null;
     selectedLemplacement.value = null;
+    selectedRole.value = 'employee';
   }
 
   String getLemplacementName(int? lempNo) {
