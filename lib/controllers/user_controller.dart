@@ -21,6 +21,9 @@ class UserController extends GetxController {
   final selectedPointage = Rx<Pointage?>(null);
   final currentUser = Rx<User?>(null);
 
+  /// Role chosen in the user form: 'employee' or 'admin'.
+  final selectedRole = 'employee'.obs;
+
   // Form controllers
   final nameController = TextEditingController();
   final passwordController = TextEditingController();
@@ -87,6 +90,7 @@ class UserController extends GetxController {
         "usr_pas": passwordController.text.trim(),
         "usr_pntg": selectedPointage.value?.pntgNo,
         "usr_lemp": selectedLemplacement.value!.lempNo!,
+        "usr_role": selectedRole.value,
       });
 
       if (response.statusCode == 200 || response.statusCode == 201) {
@@ -116,12 +120,15 @@ class UserController extends GetxController {
         "usr_pas": passwordController.text.trim(),
         "usr_pntg": selectedPointage.value?.pntgNo,
         "usr_lemp": selectedLemplacement.value!.lempNo!,
+        "usr_role": selectedRole.value,
       });
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         await fetchUsers(forceRefresh: true);
         clearForm();
         isLoading.value = false;
+      } else if (response.body is Map && response.body['code'] == 'last_admin') {
+        _showError("C'est le dernier administrateur : il doit rester administrateur.");
       } else {
         _showError("Échec: ${response.statusCode}");
       }
@@ -189,6 +196,7 @@ class UserController extends GetxController {
   void fillForm(User user) {
     nameController.text = user.usrNom;
     passwordController.clear();
+    selectedRole.value = user.usrRole;
     selectedPointage.value = pointageController.pointages.firstWhereOrNull(
       (pntg) => pntg.pntgNo == user.usrPntg,
     );
@@ -201,6 +209,7 @@ class UserController extends GetxController {
     passwordController.clear();
     selectedPointage.value = null;
     selectedLemplacement.value = null;
+    selectedRole.value = 'employee';
   }
 
   String getLemplacementName(int? lempNo) {

@@ -23,6 +23,7 @@ class UserPage extends StatelessWidget {
     AppColumn('Utilisateur', flex: 2, minWidth: 200),
     AppColumn.center('Pointage', width: 160),
     AppColumn('Emplacement', flex: 2, minWidth: 160),
+    AppColumn.center('Rôle', width: 140),
     AppColumn.center('Statut', width: 110),
     AppColumn.center('Actions', width: 110),
   ];
@@ -32,6 +33,7 @@ class UserPage extends StatelessWidget {
     (u) => u.usrNom,
     (u) => Get.find<UserController>().getPointageName(u.usrPntg),
     (u) => Get.find<UserController>().getLemplacementName(u.usrLemp),
+    (u) => u.isAdmin ? 'Administrateur' : 'Employé',
     (u) => u.usrPntg != null && u.usrLemp != null ? 'Actif' : 'Incomplet',
     null,
   ]);
@@ -117,6 +119,11 @@ class UserPage extends StatelessWidget {
                           child: Text(controller.getLemplacementName(u.usrLemp), overflow: TextOverflow.ellipsis, style: AppText.body),
                         ),
                       ],
+                    ),
+                    AppStatusBadge(
+                      label: u.isAdmin ? 'Administrateur' : 'Employé',
+                      tone: u.isAdmin ? AppTone.violet : AppTone.neutral,
+                      icon: u.isAdmin ? Icons.admin_panel_settings_outlined : Icons.person_outline_rounded,
                     ),
                     AppStatusBadge(
                       label: configured ? 'Actif' : 'Incomplet',
@@ -206,6 +213,19 @@ class UserPage extends StatelessWidget {
                         onPressed: obscure.toggle,
                       ),
                     ),
+                  )),
+            ),
+            AppFormField(
+              label: 'Rôle',
+              child: Obx(() => DropdownButtonFormField<String>(
+                    initialValue: controller.selectedRole.value,
+                    isExpanded: true,
+                    decoration: const InputDecoration(prefixIcon: Icon(Icons.admin_panel_settings_outlined, size: 18)),
+                    items: const [
+                      DropdownMenuItem(value: 'employee', child: Text('Employé (application mobile)')),
+                      DropdownMenuItem(value: 'admin', child: Text('Administrateur (application Windows)')),
+                    ],
+                    onChanged: (v) => controller.selectedRole.value = v ?? 'employee',
                   )),
             ),
             Row(
