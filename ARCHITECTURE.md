@@ -134,7 +134,7 @@ computes `|P1 − P2|`. The difference is only set when both passes exist.
 
 ## API contract used by the client
 
-Base URL: `AppLink.server` in `lib/constant/linkapi.dart`. All requests send
+Base URL: `AppLink.server` in `lib/constant/linkapi.dart`, from `API_BASE_URL` in `config/env.json` (see `lib/constant/app_config.dart`). All requests send
 `Accept: application/json` and `X-API-KEY`.
 
 | Method | Path | Used by | Notes |

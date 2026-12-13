@@ -6,11 +6,12 @@ import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'package:invontaire_win/class/admin_session.dart';
+import 'package:invontaire_win/constant/app_config.dart';
 
 class Crud {
   // Injected at build time: flutter run --dart-define-from-file=config/env.json
   // config/env.json is gitignored; see config/env.example.json.
-  static const String _apiKey = String.fromEnvironment('API_KEY');
+  static const String _apiKey = AppConfig.apiKey;
 
   // Cache for internet connectivity check
   bool? _lastInternetCheckResult;

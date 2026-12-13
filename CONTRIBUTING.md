@@ -18,7 +18,7 @@ Thanks for your interest in improving **Gestion Inventaire — Windows**.
    ```bash
    cp config/env.example.json config/env.json
    ```
-5. If you work against a local backend, change `AppLink.server` in `lib/constant/linkapi.dart` — **do not commit that change**.
+5. If you work against a local backend, run `.\set-client.ps1 -Server http://127.0.0.1:8000/api -ApiKey XXXX -NoBuild` (writes the git-ignored `config/env.json`).
 6. Run: `flutter run -d windows --dart-define-from-file=config/env.json` (or <kbd>F5</kbd> in VS Code).
 
 ## Branches
