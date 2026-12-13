@@ -47,7 +47,18 @@ class UploadController extends GetxController {
     try {
       // Read only the beginning of the file so large CSVs don't load into memory.
       final bytes = await File(path).openRead(0, 64 * 1024).expand((c) => c).toList();
-      var text = utf8.decode(bytes, allowMalformed: true);
+      // Drop the last partial line so a cut multi-byte char can't break decoding.
+      final lastNl = bytes.lastIndexOf(10);
+      final chunk = lastNl > 0 ? bytes.sublist(0, lastNl) : bytes;
+      // Excel's plain "CSV" is Windows-1252, not UTF-8: try UTF-8 first, then
+      // fall back to Latin-1 so headers like "Désignation" keep their accents
+      // (the server converts the file the same way).
+      String text;
+      try {
+        text = utf8.decode(chunk);
+      } on FormatException {
+        text = latin1.decode(chunk);
+      }
       if (text.startsWith('\uFEFF')) text = text.substring(1);
       final lines = const LineSplitter().convert(text).where((l) => l.trim().isNotEmpty).take(6).toList();
       if (lines.isEmpty) return;

@@ -41,11 +41,7 @@ class Crud {
     if (await checkInternet()) {
       try {
         var response = await http
-            .post(
-              Uri.parse(linkurl),
-              headers: _headers,
-              body: jsonEncode(data),
-            )
+            .post(Uri.parse(linkurl), headers: _headers, body: jsonEncode(data))
             .timeout(_requestTimeout);
 
         print("POST Request URL: $linkurl");
@@ -85,12 +81,7 @@ class Crud {
   Future<Response> _get(String linkurl) async {
     if (await checkInternet()) {
       try {
-        var response = await http
-            .get(
-              Uri.parse(linkurl),
-              headers: _headers,
-            )
-            .timeout(_requestTimeout);
+        var response = await http.get(Uri.parse(linkurl), headers: _headers).timeout(_requestTimeout);
 
         print("GET Request URL: $linkurl");
         print("Status Code: ${response.statusCode}");
@@ -149,12 +140,7 @@ class Crud {
   Future<Response> delete(String linkurl) async {
     if (await checkInternet()) {
       try {
-        var response = await http
-            .delete(
-              Uri.parse(linkurl),
-              headers: _headers,
-            )
-            .timeout(_requestTimeout);
+        var response = await http.delete(Uri.parse(linkurl), headers: _headers).timeout(_requestTimeout);
 
         print("DELETE Request URL: $linkurl");
         print("Status Code: ${response.statusCode}");

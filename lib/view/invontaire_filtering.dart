@@ -225,7 +225,7 @@ class InvontaireFilteringPage extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: AppText.bodyStrong,
           ),
-          Text(x.invFelLempNom ?? '—', overflow: TextOverflow.ellipsis, style: AppText.body),
+          Text(_lempLabel(x), overflow: TextOverflow.ellipsis, style: AppText.body),
           Text(
             s == null ? '—' : formatQte(s),
             style: AppText.number.copyWith(color: s == null ? AppColor.textMuted : null),
@@ -245,6 +245,17 @@ class InvontaireFilteringPage extends StatelessWidget {
         ];
       },
     );
+  }
+
+  /// "Tous" when the article was counted in several emplacements.
+  static String _lempLabel(InvontaireFiltering x) {
+    final names = {
+      for (final it in [...?x.invFelListInvP1, ...?x.invFelListInvP2])
+        if ((it.invLempNom ?? '').isNotEmpty) it.invLempNom!,
+    };
+    if (names.length > 1) return 'Tous';
+    if (names.length == 1) return names.first;
+    return x.invFelLempNom ?? '—';
   }
 
   static AppTone _tone(EtatFilter b) => switch (b) {
@@ -336,7 +347,7 @@ class InvontaireFilteringPage extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(it.invUsrNom ?? '—', style: AppText.bodyStrong),
-                                Text('${it.invExp ?? ''} · ${formatDateTime(it.invDate)}', style: AppText.muted),
+                                Text('${it.invLempNom ?? '—'} · ${it.invExp ?? ''} · ${formatDateTime(it.invDate)}', style: AppText.muted),
                               ],
                             ),
                           ),
@@ -355,7 +366,7 @@ class InvontaireFilteringPage extends StatelessWidget {
     Get.dialog(
       AppDialog(
         title: cleanDesignation(x.invFelPrdNom),
-        subtitle: '${x.invFelPrdNo ?? ''} · ${x.invFelLempNom ?? ''}',
+        subtitle: '${x.invFelPrdNo ?? ''} · ${_lempLabel(x)}',
         icon: Icons.analytics_outlined,
         width: 760,
         actions: [OutlinedButton(onPressed: Get.back, child: const Text('Fermer'))],

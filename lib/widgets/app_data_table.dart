@@ -105,7 +105,10 @@ class AppDataTable extends StatelessWidget {
                 border: Border(top: BorderSide(color: AppColor.border)),
               ),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              child: footer,
+              child: DefaultTextStyle.merge(
+                style: const TextStyle(fontWeight: FontWeight.w700),
+                child: footer!,
+              ),
             ),
         ],
       ),
